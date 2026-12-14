@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Prestasi Kelas XI-7</title>
-<meta name="claude:search" content="Website prestasi kelas XI-7 SMAN 10 Samarinda bertema supermarket ala 7-Eleven. Berisi linimasa prestasi berfoto, halaman pencarian ala Puspresnas, dan formulir untuk menambah prestasi baru. Mirip etalase toko atau papan pengumuman sekolah.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -69,7 +68,7 @@ footer{margin-top:20px}
 <h1 id="ttl">Profil Kelas XI-7</h1>
 <p class="tag" id="tag">Always Restocking Goals - Sevel</p>
 </header>
-<nav aria-label="Menu"><a href="#profile" data-n="profile">Profile</a><a href="#prestasi" data-n="prestasi">Prestasi</a><a href="#pencarian" data-n="pencarian">Pencarian</a><a href="#input" data-n="input">Input Prestasi</a></nav>
+<nav aria-label="Menu"><a href="#profile" data-n="profile">Profile</a><a href="#prestasi" data-n="prestasi">Prestasi</a><a href="#pencarian" data-n="pencarian">Pencarian</a><a href="#input" data-n="input">Input Prestasi</a><button id="lgn" type="button" hidden style="font:inherit;font-weight:800;color:#fff;background:#6b6b5e;padding:8px 18px;border-radius:999px;border:3px solid #fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)">Masuk penyunting</button></nav>
 <main>
 <section data-p="profile">
 <div class="prof"><div class="logo" role="img" aria-label="Logo 7-Eleven"></div><div><h2>Kelas XI-7</h2><p>SMAN 10 Samarinda</p><p>Wali kelas: Ibu Syarifah Aulia, S.Pd.</p></div></div>
@@ -134,6 +133,9 @@ footer{margin-top:20px}
 </section>
 </main>
 <footer><div class="scal" style="transform:scaleY(-1)"></div><div class="fb"></div><div class="fb"></div><div class="fb"></div></footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const Y="2026-";
 const R=[
@@ -208,7 +210,7 @@ function renderQ(){const bx=$("#qlist");bx.replaceChildren();
 $("#qf").onsubmit=async ev=>{ev.preventDefault();const m=$("#qmsg"),n=$("#qs").value,t=$("#qq").value.trim().replace(/\s+/g," ");
  if(qs[slug(n)]){m.className="msg er";m.textContent="Nama ini sudah menambah quotes.";return}
  const it={id:slug(n),nama:n,teks:t};qs[it.id]=it;redraw();let e="";
- if(db){try{await db.doc("quotes/"+it.id).set(it)}catch(x){e="Belum bisa disimpan permanen. Pastikan akunmu diundang sebagai penyunting."}}else e="Tersimpan sementara di layar ini saja, belum bisa disimpan permanen.";
+ if(db){try{await db.doc("quotes/"+it.id).set(it)}catch(x){e="Belum bisa disimpan permanen. Klik tombol Masuk penyunting di menu atas dulu."}}else e="Tersimpan sementara di layar ini saja, belum bisa disimpan permanen.";
  m.className="msg "+(e?"er":"ok");m.textContent=e||"Quotes tersimpan. Semoga muncul saat web dibuka!";if(!e)ev.target.reset()};
 function addNm(){const s=document.createElement("select");s.className="nm";s.setAttribute("aria-label","Nama");const o=mk("option","","Pilih nama");o.value="";s.append(o);SISWA.forEach(v=>{const x=mk("option","",v);x.value=v;s.append(x)});if(!document.querySelector(".nm")){s.required=true}else s.style.marginTop="6px";$("#nm").append(s)}
 const fd=t=>t?new Date(t+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"";
@@ -223,12 +225,12 @@ function renderProfil(){
   c.append(ph,mk("h3","",g.momen),mk("small","",fd(g.tgl)));
   const a=mk("div","acts"),b=mk("button","","Hapus");b.type="button";b.onclick=async()=>{delete gal[g.id];renderProfil();if(db)try{await db.doc("galeri/"+g.id).delete()}catch(e){}};const eb=mk("button","","Edit");eb.type="button";eb.onclick=()=>editGal(g);a.append(eb,b);c.append(a);gd.append(c)});
 }
-async function simpanGal(it){gal[it.id]=it;renderProfil();if(!db)return"Tersimpan sementara di layar ini saja, belum bisa disimpan permanen.";try{await db.doc("galeri/"+it.id).set(it);return""}catch(e){return"Belum bisa disimpan permanen. Pastikan akunmu diundang sebagai penyunting."}}
+async function simpanGal(it){gal[it.id]=it;renderProfil();if(!db)return"Tersimpan sementara di layar ini saja, belum bisa disimpan permanen.";try{await db.doc("galeri/"+it.id).set(it);return""}catch(e){return"Belum bisa disimpan permanen. Klik tombol Masuk penyunting di menu atas dulu."}}
 $("#gf").onsubmit=async ev=>{ev.preventDefault();const m=$("#gmsg");m.className="msg";m.textContent="Menyimpan…";let foto="";
  try{foto=await kecil($("#gfoto").files[0])}catch(e){m.className="msg er";m.textContent="Foto tidak bisa dibaca. Coba foto lain.";return}
  const e=await simpanGal({id:"g"+Date.now(),foto,tgl:$("#gtgl").value,momen:$("#gmom").value.trim()});
  m.className="msg "+(e?"er":"ok");m.textContent=e||"Foto kenangan tersimpan.";if(!e)ev.target.reset()};
-$("#wfi").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{wali=await kecil(f);renderProfil();if(db)await db.doc("profil/wali").set({foto:wali})}catch(e){alert("Foto belum bisa disimpan permanen. Pastikan akunmu diundang sebagai penyunting.")}};
+$("#wfi").onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{wali=await kecil(f);renderProfil();if(db)await db.doc("profil/wali").set({foto:wali})}catch(e){alert("Foto belum bisa disimpan permanen. Klik tombol Masuk penyunting di menu atas dulu.")}};
 function renderTB(){
  const g=s=>$(s).value;
  const all=items().sort((a,b)=>a.d.localeCompare(b.d));
@@ -245,7 +247,7 @@ function kecil(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.cre
 async function simpan(i){
  over[i.id]=i;redraw();
  if(!db)return"Tersimpan sementara di layar ini saja, belum bisa disimpan permanen.";
- try{await db.doc("prestasi/"+i.id).set(i);return""}catch(e){return"Belum bisa disimpan permanen. Pastikan akunmu diundang sebagai penyunting."}
+ try{await db.doc("prestasi/"+i.id).set(i);return""}catch(e){return"Belum bisa disimpan permanen. Klik tombol Masuk penyunting di menu atas dulu."}
 }
 async function setFoto(i,f){try{const foto=await kecil(f);const e=await simpan({...i,foto});if(e)alert(e)}catch(x){alert("Foto tidak bisa dibaca. Coba foto lain.")}}
 async function hapus(i){if(!confirm||true){}delete over[i.id];redraw();if(db)try{await db.doc("prestasi/"+i.id).delete()}catch(e){}}
@@ -314,12 +316,28 @@ function route(){const p=(location.hash||"#profile").slice(1);const k=["profile"
  document.querySelectorAll("section[data-p]").forEach(s=>s.classList.toggle("show",s.dataset.p===k));
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===k))}
 addEventListener("hashchange",route);route();redraw();
-(async()=>{try{const c=await claude.use("db");if(!c)return;db=c;
- const t=setTimeout(()=>{},10000);
- c.collection("quotes").onSnapshot(s=>{qs={};s.docs.forEach(d=>{qs[d.id]=d.data()});redraw();if(!picked){picked=true;pickQuote()}},()=>{});
- c.collection("galeri").onSnapshot(s=>{gal={};s.docs.forEach(d=>{gal[d.id]=d.data()});renderProfil()},()=>{});
- c.doc("profil/wali").onSnapshot(s=>{wali=s.exists?(s.data().foto||""):"";renderProfil()},()=>{});
- c.collection("prestasi").onSnapshot(s=>{clearTimeout(t);over={};s.docs.forEach(d=>{over[d.id]=d.data()});redraw()},()=>{})}catch(e){}})();
+const FIREBASE_CONFIG={apiKey:"AIzaSyD5XoKqWpu3UMKXamy38JbwTf2jYJb39KE",authDomain:"prestasi-xi7.firebaseapp.com",projectId:"prestasi-xi7",storageBucket:"prestasi-xi7.firebasestorage.app",messagingSenderId:"999870623459",appId:"1:999870623459:web:889564cf07fd783bc09fd6"};
+const EDITOR_EMAIL="penyunting@xi7.com";
+(function(){
+ if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.indexOf("ISI")===0||typeof firebase==="undefined")return;
+ try{
+  firebase.initializeApp(FIREBASE_CONFIG);const fs=firebase.firestore(),au=firebase.auth();
+  const c={doc:p=>({set:o=>fs.doc(p).set(o),delete:()=>fs.doc(p).delete(),onSnapshot:(cb,er)=>fs.doc(p).onSnapshot(s=>cb({exists:s.exists,data:()=>s.data()}),er)}),
+   collection:n=>({onSnapshot:(cb,er)=>fs.collection(n).onSnapshot(s=>cb({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),er)})};
+  db=c;
+  c.collection("quotes").onSnapshot(s=>{qs={};s.docs.forEach(d=>{qs[d.id]=d.data()});redraw();if(!picked){picked=true;pickQuote()}},()=>{});
+  c.collection("galeri").onSnapshot(s=>{gal={};s.docs.forEach(d=>{gal[d.id]=d.data()});renderProfil()},()=>{});
+  c.doc("profil/wali").onSnapshot(s=>{wali=s.exists?(s.data().foto||""):"";renderProfil()},()=>{});
+  c.collection("prestasi").onSnapshot(s=>{over={};s.docs.forEach(d=>{over[d.id]=d.data()});redraw()},()=>{});
+  const lb=$("#lgn");lb.hidden=false;
+  au.onAuthStateChanged(u=>{lb.textContent=u?"Keluar penyunting":"Masuk penyunting"});
+  lb.onclick=()=>{if(au.currentUser){au.signOut();return}
+   const{f,g,say}=dlgForm("Masuk Penyunting");f.querySelector("button[type=submit]").textContent="Masuk";
+   const p=document.createElement("input");p.type="password";p.autocomplete="current-password";g.append(fld("Kata sandi penyunting",p));
+   f.onsubmit=async ev=>{ev.preventDefault();say("Masuk…");try{await au.signInWithEmailAndPassword(EDITOR_EMAIL,p.value);dlg.close()}catch(x){say("Kata sandi salah, atau akun penyunting belum dibuat di Firebase.",1)}};
+   dlg.showModal()};
+ }catch(e){db=null}
+})();
 </script>
 </body>
 </html>
